@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TailPulse — Solana Long-Tail Discovery &amp; Risk-Guarded Capital Agent</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">TP</div>
+      <div>
+        <h1>TailPulse <span class="badge badge-solana">Solana Mainnet Read-Only</span></h1>
+        <p class="subtitle">Autonomous Long-Tail Discovery &amp; Risk-Guarded Capital Agent</p>
+      </div>
+    </div>
+    <div class="status-cluster">
+      <div class="pill" id="feedSourcePill">Feed: Loading...</div>
+      <div class="pill pill-mono" id="walletPill" title="Read-only Solana wallet address (never signs or spends real funds)">
+        Wallet: 5KvoZt...rkDUj
+      </div>
+      <div class="pill pill-safe">NO REAL SIGNING</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top KPI Strip -->
+    <section class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Paper Cash + Equity</span>
+        <strong class="kpi-value" id="kpiEquity">$2,500.00</strong>
+        <span class="kpi-sub" id="kpiPnl">Total PnL: $0.00</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Daily Spend Cap</span>
+        <strong class="kpi-value" id="kpiDailySpend">$0 / $1,000</strong>
+        <span class="kpi-sub" id="kpiRemaining">Remaining: $1,000.00</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Last Cycle Decisions</span>
+        <strong class="kpi-value" id="kpiDecisions">0 Executed / 0 Blocked</strong>
+        <span class="kpi-sub" id="kpiCycles">Cycles Run: 0</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Open Paper Positions</span>
+        <strong class="kpi-value" id="kpiPositions">0 Active</strong>
+        <span class="kpi-sub" id="kpiGuardrails">Guardrails: Ready</span>
+      </div>
+    </section>
+
+    <!-- Main Control & Policy Grid -->
+    <section class="split-grid">
+      <!-- Risk Policy Sliders -->
+      <div class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2>Risk-Guarded Policy Engine</h2>
+            <p class="muted">Enforces hard capital limits before generating unsigned Jupiter routes.</p>
+          </div>
+          <select id="modeSelect" class="select-input" aria-label="Execution Mode">
+            <option value="paper">Paper Trading Mode</option>
+            <option value="unsigned-intent">Unsigned Intent Export</option>
+          </select>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="maxPositionSlider">Max Trade Size ($ USD)</label>
+              <span class="mono-val" id="maxPositionVal">$250</span>
+            </div>
+            <input type="range" id="maxPositionSlider" min="25" max="1000" step="25" value="250" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="maxDailySlider">Max Daily Spend ($ USD)</label>
+              <span class="mono-val" id="maxDailyVal">$1,000</span>
+            </div>
+            <input type="range" id="maxDailySlider" min="100" max="5000" step="100" value="1000" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="minLiquiditySlider">Min Pool Liquidity ($ USD)</label>
+              <span class="mono-val" id="minLiquidityVal">$50,000</span>
+            </div>
+            <input type="range" id="minLiquiditySlider" min="10000" max="500000" step="10000" value="50000" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="maxSlippageSlider">Max Slippage (bps)</label>
+              <span class="mono-val" id="maxSlippageVal">150 bps</span>
+            </div>
+            <input type="range" id="maxSlippageSlider" min="25" max="400" step="5" value="150" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="stopLossSlider">Stop-Loss Guard (%)</label>
+              <span class="mono-val" id="stopLossVal">12%</span>
+            </div>
+            <input type="range" id="stopLossSlider" min="3" max="40" step="1" value="12" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <label for="minBreakoutSlider">Min Breakout Score</label>
+              <span class="mono-val" id="minBreakoutVal">58 / 100</span>
+            </div>
+            <input type="range" id="minBreakoutSlider" min="20" max="90" step="2" value="58" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="runCycleBtn" class="btn btn-primary">
+            Run Autonomous Evaluation Cycle
+          </button>
+          <button id="savePolicyBtn" class="btn btn-secondary">
+            Apply Policy
+          </button>
+          <button id="refreshFeedBtn" class="btn btn-ghost">
+            Refresh Feed
+          </button>
+          <button id="resetBtn" class="btn btn-ghost">
+            Reset Paper State
+          </button>
+        </div>
+        <div id="statusBanner" class="status-banner hidden"></div>
+      </div>
+
+      <!-- Cycle Output & Jupiter Route Plan -->
+      <div class="card panel">
+        <div class="panel-header">
+          <div>
+            <h2>Jupiter Route Intent &amp; Cycle Guardrails</h2>
+            <p class="muted">Unsigned Solana swap quotes (`quote` + `routePlan` + `expectedOut`).</p>
+          </div>
+        </div>
+
+        <div id="guardrailsSummary" class="guardrails-box">
+          <p class="muted">Click <strong>Run Autonomous Evaluation Cycle</strong> to inspect triggered risk guardrails and generated Jupiter route plans.</p>
+        </div>
+
+        <div id="routeIntentsContainer" class="routes-list"></div>
+      </div>
+    </section>
+
+    <!-- Long-Tail Scanner Table -->
+    <section class="card panel">
+      <div class="panel-header">
+        <div>
+          <h2>Solana Long-Tail DEX Scanner</h2>
+          <p class="muted">Live CoinGecko / GeckoTerminal metrics with Breakout Score, Vol/Liq ratio, Holder Momentum &amp; Anomaly detection.</p>
+        </div>
+        <div class="legend">
+          <span class="dot dot-green"></span> Approved Candidate
+          <span class="dot dot-red"></span> Risk Flagged
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Token / DEX</th>
+              <th>Price / 24h</th>
+              <th>Liquidity (TVL)</th>
+              <th>Vol / Liq</th>
+              <th>Holder Mom.</th>
+              <th>Anomaly</th>
+              <th>Breakout</th>
+              <th>Risk Flags</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="scannerBody">
+            <tr><td colspan="9" class="muted center">Loading Solana long-tail pools...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Positions & Auditable Ledger -->
+    <section class="split-grid">
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>Paper Portfolio Positions</h2>
+        </div>
+        <div id="positionsContainer" class="positions-list">
+          <p class="muted">No active paper positions yet. Run a cycle to simulate allocation.</p>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>Auditable Decision Ledger</h2>
+        </div>
+        <div id="ledgerContainer" class="ledger-list">
+          <p class="muted">Waiting for agent evaluations...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

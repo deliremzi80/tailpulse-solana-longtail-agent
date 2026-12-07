@@ -1,0 +1,25 @@
+{
+  "name": "tailpulse-solana-agent",
+  "version": "1.0.0",
+  "description": "TailPulse — Autonomous Solana Long-Tail Discovery & Risk-Guarded Capital Agent for Superteam Long Tail Hackathon & OOBE",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/test_agent.mjs",
+    "smoke": "node -e \"import('./src/agent.mjs').then(async ({ TailPulseAgent }) => { const a = new TailPulseAgent({ offline: true }); const res = await a.runCycle(); console.log(JSON.stringify({ ok: true, evaluated: res.evaluations.length, executed: res.executedCount, skipped: res.skippedCount }, null, 2)); })\""
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "superteam",
+    "autonomous-agent",
+    "jupiter",
+    "long-tail",
+    "defi"
+  ],
+  "license": "MIT"
+}
